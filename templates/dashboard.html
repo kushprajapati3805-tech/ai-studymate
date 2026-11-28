@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ user.name.split()[0] }} — let's make today count.{% endblock %}
+
+{% block content %}
+<!-- ---------- Hero / welcome ---------- -->
+<section class="hero-card mb-1">
+  <div>
+    <span class="hero-eyebrow">{% if stats.quiz_count or stats.notes_count %}Welcome back{% else %}Getting started{% endif %}</span>
+    <h2>Hi {{ user.name.split()[0] }} 👋</h2>
+    <p>
+      {% if stats.quiz_count or stats.notes_count %}
+        You have completed <b>{{ stats.progress }}%</b> of your study plan. Pick up where you left off or start something new.
+      {% else %}
+        Generate your first set of notes or take a quick quiz to see your dashboard come alive.
+      {% endif %}
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('notes_page') }}" class="btn btn-white">
+        <i class="bi bi-stars me-1"></i> Generate Notes
+      </a>
+      <a href="{{ url_for('exam_mode_page') }}" class="btn btn-ghost">
+        <i class="bi bi-alarm me-1"></i> Exam Mode
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-progress">
+    <small>Overall study progress</small>
+    <div class="d-flex align-items-end justify-content-between">
+      <span class="value">{{ stats.progress }}%</span>
+      <small>{{ stats.tasks_done }}/{{ stats.tasks_total }} tasks</small>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Study progress"
+         aria-valuenow="{{ stats.progress }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar" style="width: {{ stats.progress }}%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Stat cards ---------- -->
+<section class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon indigo"><i class="bi bi-journal-text"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.notes_count }}</div>
+      <div class="stat-label">Saved Notes</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon sky"><i class="bi bi-patch-question"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.quiz_count }}</div>
+      <div class="stat-label">Quizzes Attempted</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="bi bi-trophy"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.avg_score }}%</div>
+      <div class="stat-label">Average Quiz Score</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.tasks_done }}<span style="font-size: 14px; color: #94a3b8;">/{{ stats.tasks_total }}</span></div>
+      <div class="stat-label">Completed Study Tasks</div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <!-- ---------- Quick actions ---------- -->
+  <div class="col-lg-7">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>Quick actions</h3>
+          <p>Everything you need for today's study session.</p>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <a class="quick-card" href="{{ url_for('notes_page') }}">
+          <span class="qi" style="background:#eef2ff;color:#4f46e5;"><i class="bi bi-journal-richtext"></i></span>
+          <b>Generate Notes</b>
+          <span>AI notes with examples and a revision summary.</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('quiz_page') }}">
+          <span class="qi" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-patch-question"></i></span>
+          <b>Generate Quiz</b>
+          <span>Practice MCQs with instant scoring.</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('ask_ai_page') }}">
+          <span class="qi" style="background:#f3e8ff;color:#7e22ce;"><i class="bi bi-chat-dots"></i></span>
+          <b>Ask AI</b>
+          <span>Get a doubt explained step by step.</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('exam_mode_page') }}">
+          <span class="qi" style="background:#fef3c7;color:#b45309;"><i class="bi bi-alarm"></i></span>
+          <b>Exam Mode</b>
+          <span>Build a revision plan for exam day.</span>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('planner_page') }}">
+          <span class="qi" style="background:#dcfce7;color:#15803d;"><i class="bi bi-calendar2-check"></i></span>
+          <b>Study Planner</b>
+          <span>Add tasks and tick them off.</span>
+        </a>
+      </div>
+
+      <!-- Today's tasks -->
+      <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+        <h3 class="section-title mb-0"><i class="bi bi-sun"></i> Today's tasks</h3>
+        <a href="{{ url_for('planner_page') }}" class="small fw-semibold" style="color: var(--brand-700);">Open planner</a>
+      </div>
+
+      {% if stats.today_tasks %}
+        <ul class="list-clean">
+          {% for task in stats.today_tasks %}
+            <li>
+              <i class="bi {{ 'bi-check-circle-fill text-success' if task.status == 'completed' else 'bi-circle' }}"></i>
+              <span class="{{ 'text-decoration-line-through text-muted' if task.status == 'completed' }}">
+                <b style="color:#334155;">{{ task.subject }}</b> — {{ task.topic }}
+                <span class="pill outline ms-1"><i class="bi bi-clock"></i>{{ task.duration }} min</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-cup-hot"></i>
+          <b>No tasks scheduled for today</b>
+          <p>Add a task in the planner to start ticking things off.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- ---------- Recent activity ---------- -->
+  <div class="col-lg-5">
+    <section class="panel mb-3">
+      <div class="panel-head">
+        <div>
+          <h3>Recent notes</h3>
+          <p>Your latest AI-generated notes.</p>
+        </div>
+        <a href="{{ url_for('notes_page') }}" class="small fw-semibold" style="color: var(--brand-700);">View all</a>
+      </div>
+
+      {% if stats.recent_notes %}
+        {% for note in stats.recent_notes %}
+          <div class="d-flex align-items-start gap-2 py-2 border-bottom" style="border-color:#f2f4fb !important;">
+            <span class="pill indigo"><i class="bi bi-journal"></i>{{ note.difficulty }}</span>
+            <div class="flex-grow-1">
+              <div class="task-title">{{ note.topic }}</div>
+              <div class="task-sub">{{ note.subject }} · {{ note.created_at[:10] }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-journal-plus"></i>
+          <b>No notes saved yet</b>
+          <p>Generated notes appear here once you save them.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Recent quiz scores</h3>
+          <p>Your last attempts.</p>
+        </div>
+        <a href="{{ url_for('progress_page') }}" class="small fw-semibold" style="color: var(--brand-700);">Progress</a>
+      </div>
+
+      {% if stats.recent_results %}
+        {% for r in stats.recent_results %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="task-title">{{ r.topic }}</span>
+              <span class="pill {{ 'green' if r.percentage >= 60 else 'rose' }}">{{ r.percentage|round|int }}%</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar {{ 'green' if r.percentage >= 60 else 'amber' }}" style="width: {{ r.percentage }}%"></div>
+            </div>
+            <div class="task-sub mt-1">{{ r.correct }}/{{ r.total }} correct · {{ r.created_at[:10] }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-patch-question"></i>
+          <b>No quiz attempts yet</b>
+          <p>Take a quiz to start tracking your scores.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

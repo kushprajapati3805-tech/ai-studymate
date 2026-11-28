@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Exam Mode{% endblock %}
+{% block page_title %}Exam Mode{% endblock %}
+{% block page_subtitle %}Build a focused revision plan around your exam date.{% endblock %}
+
+{% block content %}
+<section class="panel mb-3">
+  <div class="panel-head">
+    <div>
+      <h3><i class="bi bi-alarm me-1" style="color: var(--brand-600);"></i> Exam preparation plan</h3>
+      <p>Tell us what the exam covers and how much time you have. The AI builds the schedule.</p>
+    </div>
+    {% if not ai_ready %}
+      <span class="pill amber"><i class="bi bi-wifi-off"></i> Demo mode</span>
+    {% endif %}
+  </div>
+
+  <form id="examForm" class="row g-3" novalidate>
+    <div class="col-md-4">
+      <label class="form-label" for="examSubject">Subject</label>
+      <input type="text" class="form-control" id="examSubject" name="subject"
+             placeholder="e.g. Operating Systems" maxlength="80" required>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label" for="examDate">Exam date</label>
+      <input type="date" class="form-control" id="examDate" name="exam_date"
+             min="{{ today_iso }}" value="{{ today_iso }}" required>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label" for="examHours">Study time / day</label>
+      <input type="number" class="form-control" id="examHours" name="hours_per_day"
+             min="1" max="12" step="0.5" value="3" required>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label" for="examLevel">Preparation level</label>
+      <select class="form-select" id="examLevel" name="preparation_level">
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate" selected>Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label" for="examTopics">Topics (separate with commas)</label>
+      <textarea class="form-control" id="examTopics" name="topics" rows="2"
+                placeholder="Process scheduling, Deadlock, Memory management, File systems"
+                maxlength="600" required></textarea>
+      <div class="form-text">Tip: list 3 to 8 topics for the best study plan.</div>
+    </div>
+
+    <div class="col-12">
+      <button type="submit" class="btn btn-primary" id="examGenerate">
+        <i class="bi bi-magic me-1"></i> Generate Exam Plan
+      </button>
+    </div>
+  </form>
+</section>
+
+<div id="examLoading" class="d-none">
+  <div class="loader-box">
+    <div class="loader-ring"></div>
+    <div>Building your revision schedule…</div>
+  </div>
+</div>
+
+<div id="examEmpty" class="empty-state">
+  <i class="bi bi-alarm"></i>
+  <b>No exam plan yet</b>
+  <p>Fill the form above to get priority topics, a revision schedule and practice questions.</p>
+</div>
+
+<div id="examResult" class="d-none ai-result"><!-- filled by script.js --></div>
+{% endblock %}

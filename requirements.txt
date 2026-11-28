@@ -1,0 +1,7 @@
+Flask==3.0.3
+python-dotenv==1.0.1
+requests==2.32.3
+
+# Production WSGI server used when the app is hosted online (Render, Railway...)
+# `python app.py` still works locally without it.
+gunicorn==23.0.0

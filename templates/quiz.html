@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block page_title %}AI Quiz Generator{% endblock %}
+{% block page_subtitle %}Practice what you studied and get instant feedback.{% endblock %}
+
+{% block content %}
+<!-- ---------- Quiz setup ---------- -->
+<section class="panel mb-3">
+  <div class="panel-head">
+    <div>
+      <h3><i class="bi bi-patch-question me-1" style="color: var(--brand-600);"></i> Create a quiz</h3>
+      <p>Choose a topic and the AI writes multiple-choice questions with explanations.</p>
+    </div>
+    {% if not ai_ready %}
+      <span class="pill amber"><i class="bi bi-wifi-off"></i> Demo mode</span>
+    {% endif %}
+  </div>
+
+  <form id="quizForm" class="row g-3" novalidate>
+    <div class="col-md-4">
+      <label class="form-label" for="quizSubject">Subject</label>
+      <input type="text" class="form-control" id="quizSubject" name="subject"
+             placeholder="e.g. Computer Networks" maxlength="80" required>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label" for="quizTopic">Topic</label>
+      <input type="text" class="form-control" id="quizTopic" name="topic"
+             placeholder="e.g. OSI Model" maxlength="120" required>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label" for="quizCount">Questions</label>
+      <select class="form-select" id="quizCount" name="num_questions">
+        <option value="5" selected>5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label" for="quizDifficulty">Difficulty</label>
+      <select class="form-select" id="quizDifficulty" name="difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+
+    <div class="col-12">
+      <button type="submit" class="btn btn-primary" id="quizGenerate">
+        <i class="bi bi-magic me-1"></i> Generate Quiz
+      </button>
+    </div>
+  </form>
+</section>
+
+<div id="quizLoading" class="d-none">
+  <div class="loader-box">
+    <div class="loader-ring"></div>
+    <div>Preparing your questions…</div>
+  </div>
+</div>
+
+<div id="quizEmpty" class="empty-state">
+  <i class="bi bi-patch-question"></i>
+  <b>No quiz loaded yet</b>
+  <p>Generate a quiz above, answer all the questions and submit to see your score.</p>
+</div>
+
+<!-- ---------- Interactive quiz ---------- -->
+<div id="quizStage" class="d-none">
+  <div class="result-toolbar">
+    <div>
+      <div class="meta mb-1">
+        <span class="pill indigo" id="quizMetaSubject">Subject</span>
+        <span class="pill outline" id="quizMetaDifficulty">Medium</span>
+        <span class="pill sky" id="quizMetaSource"><i class="bi bi-stars"></i> AI</span>
+      </div>
+      <h3 id="quizMetaTopic">Topic</h3>
+      <div class="sub" id="quizProgressText">0 of 5 answered</div>
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" id="quizCancel">
+      <i class="bi bi-x-lg me-1"></i> Cancel quiz
+    </button>
+  </div>
+
+  <div class="progress mb-3" style="height: 6px;">
+    <div class="progress-bar" id="quizProgressBar" style="width: 0%"></div>
+  </div>
+
+  <div id="quizQuestions"><!-- questions injected by script.js --></div>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="text-muted" style="font-size: 12px;">
+      <i class="bi bi-info-circle me-1"></i>Unanswered questions are counted as wrong.
+    </span>
+    <button class="btn btn-primary" id="quizSubmit">
+      <i class="bi bi-check2-square me-1"></i> Submit Quiz
+    </button>
+  </div>
+</div>
+
+<!-- ---------- Result ---------- -->
+<div id="quizResult" class="d-none ai-result"></div>
+
+<!-- ---------- Quiz history ---------- -->
+<section class="panel mt-4">
+  <div class="panel-head">
+    <div>
+      <h3>Recent quiz results</h3>
+      <p>Every attempt is saved in your SQLite database.</p>
+    </div>
+    <a href="{{ url_for('progress_page') }}" class="small fw-semibold" style="color: var(--brand-700);">View progress</a>
+  </div>
+
+  {% if quiz_history %}
+    <div class="table-responsive">
+      <table class="table table-soft align-middle">
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Score</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in quiz_history %}
+            <tr>
+              <td>
+                <div class="task-title">{{ row.topic }}</div>
+                <div class="task-sub">{{ row.subject }}</div>
+              </td>
+              <td><span class="pill {{ 'green' if row.percentage >= 60 else 'rose' }}">{{ row.percentage|round|int }}%</span></td>
+              <td>{{ row.correct }}/{{ row.total }}</td>
+              <td>{{ row.wrong }}</td>
+              <td class="text-muted">{{ row.created_at[:10] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state sm">
+      <i class="bi bi-graph-up"></i>
+      <b>No results yet</b>
+      <p>Finish your first quiz to build a score history.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

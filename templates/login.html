@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <!-- Branding side (hidden on small screens) -->
+  <section class="auth-side">
+    <div class="d-flex align-items-center gap-2">
+      <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+      <span class="fw-bold" style="font-size: 17px;">AI StudyMate</span>
+    </div>
+    <h2>Study smarter,<br>not longer.</h2>
+    <p>Your AI study partner for notes, quizzes, doubts and exam revision — all in one place.</p>
+    <ul class="auth-features">
+      <li><i class="bi bi-stars"></i><span>AI notes on any subject or topic</span></li>
+      <li><i class="bi bi-patch-question"></i><span>Instant MCQ quizzes with explanations</span></li>
+      <li><i class="bi bi-alarm"></i><span>Exam plans built around your exam date</span></li>
+      <li><i class="bi bi-calendar2-check"></i><span>A planner that tracks your progress</span></li>
+    </ul>
+  </section>
+
+  <!-- Login form -->
+  <section class="auth-form">
+    <div class="auth-brand-mobile">
+      <span class="brand-logo" style="width:36px;height:36px;font-size:17px;"><i class="bi bi-mortarboard-fill"></i></span>
+      <span class="fw-bold">AI StudyMate</span>
+    </div>
+
+    <h1>Welcome back 👋</h1>
+    <p class="sub">Log in to continue your study session.</p>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">Email address</label>
+        <div class="input-icon">
+          <i class="bi bi-envelope"></i>
+          <input type="email" class="form-control" id="email" name="email"
+                 placeholder="you@college.edu" value="{{ email or '' }}" required autofocus>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-icon">
+          <i class="bi bi-lock"></i>
+          <input type="password" class="form-control pe-5" id="password" name="password"
+                 placeholder="Enter your password" required>
+          <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+        <label class="form-check-label" for="remember" style="font-size: 12.5px; color: #475569;">
+          Keep me signed in for 7 days
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      New student? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+
+    <div class="auth-demo-note">
+      <i class="bi bi-info-circle me-1"></i>
+      First time here? Register a free account. Your notes, quizzes and tasks stay on this computer.
+    </div>
+  </section>
+</div>
+{% endblock %}

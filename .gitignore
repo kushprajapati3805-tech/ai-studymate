@@ -1,0 +1,23 @@
+# Secrets - never commit these
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-1/
+venv/
+env/
+
+# SQLite database (created on first run, contains student data)
+database.db
+database.db-journal
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log

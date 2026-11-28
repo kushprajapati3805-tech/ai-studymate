@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}AI Notes{% endblock %}
+{% block page_title %}AI Notes Generator{% endblock %}
+{% block page_subtitle %}Turn any topic into clean, exam-ready study notes.{% endblock %}
+
+{% block content %}
+<!-- ---------- Input form ---------- -->
+<section class="panel mb-3">
+  <div class="panel-head">
+    <div>
+      <h3><i class="bi bi-journal-richtext me-1" style="color: var(--brand-600);"></i> Generate notes</h3>
+      <p>Enter a subject and topic; the AI writes an introduction, explanation, examples and revision points.</p>
+    </div>
+    {% if not ai_ready %}
+      <span class="pill amber"><i class="bi bi-wifi-off"></i> Demo mode</span>
+    {% endif %}
+  </div>
+
+  <form id="notesForm" class="row g-3" novalidate>
+    <div class="col-md-4">
+      <label class="form-label" for="noteSubject">Subject</label>
+      <input type="text" class="form-control" id="noteSubject" name="subject"
+             placeholder="e.g. Data Structures" maxlength="80" required>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label" for="noteTopic">Topic</label>
+      <input type="text" class="form-control" id="noteTopic" name="topic"
+             placeholder="e.g. Binary Search Trees" maxlength="120" required>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label" for="noteDifficulty">Difficulty</label>
+      <select class="form-select" id="noteDifficulty" name="difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1" id="notesSubmit">
+        <i class="bi bi-stars me-1"></i> Generate
+      </button>
+      <button type="button" class="btn btn-outline-secondary" id="notesReset" title="Clear form">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+    </div>
+  </form>
+</section>
+
+<div id="notesLoading" class="d-none">
+  <div class="loader-box">
+    <div class="loader-ring"></div>
+    <div>Writing your notes… this usually takes a few seconds.</div>
+  </div>
+</div>
+
+<div id="notesEmpty" class="empty-state">
+  <i class="bi bi-journal-plus"></i>
+  <b>Your generated notes will appear here</b>
+  <p>Try “Operating Systems” + “Deadlock”, or “DBMS” + “Normalization”.</p>
+</div>
+
+<div id="notesResult" class="d-none ai-result">
+  <div class="result-toolbar">
+    <div>
+      <div class="meta mb-1">
+        <span class="pill indigo" id="noteMetaSubject">Subject</span>
+        <span class="pill outline" id="noteMetaDifficulty">Medium</span>
+        <span class="pill sky" id="noteMetaSource"><i class="bi bi-stars"></i> AI</span>
+      </div>
+      <h3 id="noteMetaTopic">Topic</h3>
+      <div class="sub">Generated study notes · review before your exam</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-soft btn-sm" id="copyNotes"><i class="bi bi-clipboard me-1"></i> Copy Notes</button>
+      <button class="btn btn-primary btn-sm" id="saveNotes"><i class="bi bi-bookmark-plus me-1"></i> Save Notes</button>
+      <button class="btn btn-outline-secondary btn-sm" id="clearNotes"><i class="bi bi-x-lg me-1"></i> Clear</button>
+    </div>
+  </div>
+
+  <div class="row g-3" id="notesBody"><!-- filled by script.js --></div>
+</div>
+
+<!-- ---------- Saved notes ---------- -->
+<section class="panel mt-4">
+  <div class="panel-head">
+    <div>
+      <h3>Saved notes</h3>
+      <p>{{ saved_notes|length }} note{{ '' if saved_notes|length == 1 else 's' }} saved in your account.</p>
+    </div>
+  </div>
+
+  {% if saved_notes %}
+    <div class="accordion" id="savedNotesAccordion">
+      {% for note in saved_notes %}
+        <div class="accordion-item border rounded-3 mb-2" style="border-color: var(--line) !important;">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#savedNote{{ note.id }}" style="font-size: 13.5px;">
+              <span class="me-2 pill indigo">{{ note.difficulty }}</span>
+              <span class="fw-semibold">{{ note.topic }}</span>
+              <span class="text-muted ms-2" style="font-size: 11.5px;">· {{ note.subject }} · {{ note.created_at[:10] }}</span>
+            </button>
+          </h2>
+          <div id="savedNote{{ note.id }}" class="accordion-collapse collapse" data-bs-parent="#savedNotesAccordion">
+            <div class="accordion-body">
+              <p style="white-space: pre-wrap; font-size: 13px; line-height: 1.7; color: #475569;">{{ note.content }}</p>
+              <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}"
+                    class="js-confirm" data-confirm="Delete these saved notes?" style="display:inline;">
+                <button type="submit" class="btn btn-danger-soft btn-sm">
+                  <i class="bi bi-trash me-1"></i> Delete note
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state sm">
+      <i class="bi bi-bookmark"></i>
+      <b>No saved notes yet</b>
+      <p>Generate notes and click “Save Notes” to keep them here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

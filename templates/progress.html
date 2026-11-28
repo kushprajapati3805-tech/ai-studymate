@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block page_title %}My Progress{% endblock %}
+{% block page_subtitle %}A simple look at how your preparation is going.{% endblock %}
+
+{% block content %}
+<div class="stat-grid" style="margin-top: 0;">
+  <div class="stat-card">
+    <div class="stat-icon indigo"><i class="bi bi-journal-text"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.notes_count }}</div>
+      <div class="stat-label">Saved Notes</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon sky"><i class="bi bi-patch-question"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.quiz_count }}</div>
+      <div class="stat-label">Quizzes Attempted</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="bi bi-trophy"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.avg_score }}%</div>
+      <div class="stat-label">Average Score</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.best_score }}%</div>
+      <div class="stat-label">Best Quiz Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>Quiz score trend</h3>
+          <p>Your last {{ chart_data.scores|length }} quiz attempt{{ '' if chart_data.scores|length == 1 else 's' }} (in %).</p>
+        </div>
+        <span class="pill indigo"><i class="bi bi-graph-up-arrow"></i>{{ stats.avg_score }}% avg</span>
+      </div>
+
+      {% if chart_data.scores %}
+        <canvas id="scoreChart" height="190" aria-label="Quiz score chart" role="img"></canvas>
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-bar-chart"></i>
+          <b>No quiz scores to show</b>
+          <p>Complete a quiz and your score trend will appear here.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>Task completion</h3>
+          <p>{{ stats.tasks_done }} of {{ stats.tasks_total }} study tasks done.</p>
+        </div>
+      </div>
+
+      {% if stats.tasks_total %}
+        <canvas id="taskChart" height="190" aria-label="Task completion chart" role="img"></canvas>
+        <div class="d-flex justify-content-center gap-3 mt-2" style="font-size: 11.5px; color: var(--muted);">
+          <span><i class="bi bi-circle-fill" style="color: #6366f1; font-size: 8px;"></i> Completed</span>
+          <span><i class="bi bi-circle-fill" style="color: #e2e8f0; font-size: 8px;"></i> Pending</span>
+        </div>
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-calendar2-check"></i>
+          <b>No tasks added</b>
+          <p>Use the study planner to add your first task.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>Quiz history</h3>
+          <p>All attempts stored in the <code>quiz_results</code> table.</p>
+        </div>
+      </div>
+
+      {% if results %}
+        <div class="table-responsive">
+          <table class="table table-soft align-middle">
+            <thead>
+              <tr><th>Topic</th><th>Score</th><th>Correct</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {% for r in results %}
+                <tr>
+                  <td>
+                    <div class="task-title">{{ r.topic }}</div>
+                    <div class="task-sub">{{ r.subject }} · {{ r.difficulty }}</div>
+                  </td>
+                  <td>
+                    <span class="pill {{ 'green' if r.percentage >= 60 else 'rose' }}">{{ r.percentage|round|int }}%</span>
+                  </td>
+                  <td>{{ r.correct }}/{{ r.total }}</td>
+                  <td class="text-muted">{{ r.created_at[:10] }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state sm">
+          <i class="bi bi-patch-question"></i>
+          <b>No quiz attempts yet</b>
+          <p>Take a quiz to start building your score history.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>Study plan progress</h3>
+          <p>Notes, quizzes and tasks in one place.</p>
+        </div>
+        <span class="pill {{ 'green' if stats.progress >= 60 else 'amber' }}">{{ stats.progress }}%</span>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between" style="font-size: 12px; color: var(--muted);">
+          <span>Study tasks completed</span><span>{{ stats.tasks_done }}/{{ stats.tasks_total }}</span>
+        </div>
+        <div class="progress mt-2"><div class="progress-bar green" style="width: {{ stats.progress }}%"></div></div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between" style="font-size: 12px; color: var(--muted);">
+          <span>Average quiz score</span><span>{{ stats.avg_score }}%</span>
+        </div>
+        <div class="progress mt-2"><div class="progress-bar" style="width: {{ stats.avg_score }}%"></div></div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between" style="font-size: 12px; color: var(--muted);">
+          <span>Notes written</span><span>{{ stats.notes_count }}</span>
+        </div>
+        <div class="progress mt-2">
+          <div class="progress-bar amber" style="width: {{ [stats.notes_count * 10, 100]|min }}%"></div>
+        </div>
+      </div>
+
+      <hr style="border-color: var(--line);">
+
+      <h3 class="section-title"><i class="bi bi-lightbulb"></i> What to do next</h3>
+      <ul class="list-clean">
+        {% if stats.avg_score and stats.avg_score < 60 %}
+          <li><i class="bi bi-arrow-right"></i><span>Revise the topics where your quiz scores were lowest.</span></li>
+        {% elif stats.quiz_count == 0 %}
+          <li><i class="bi bi-arrow-right"></i><span>Take your first quiz to measure your understanding.</span></li>
+        {% else %}
+          <li><i class="bi bi-arrow-right"></i><span>Try a harder quiz on the same topic to stretch yourself.</span></li>
+        {% endif %}
+        {% if stats.pending_count %}
+          <li><i class="bi bi-arrow-right"></i><span>You have {{ stats.pending_count }} pending study task{{ '' if stats.pending_count == 1 else 's' }}.</span></li>
+        {% endif %}
+        <li><i class="bi bi-arrow-right"></i><span>Generate notes for the next topic in your syllabus.</span></li>
+      </ul>
+
+      <a href="{{ url_for('exam_mode_page') }}" class="btn btn-soft btn-sm w-100 mt-2">
+        <i class="bi bi-alarm me-1"></i> Plan for your exam
+      </a>
+    </section>
+  </div>
+</div>
+
+<script id="progressData" type="application/json">{{ chart_data|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}

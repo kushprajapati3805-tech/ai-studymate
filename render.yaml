@@ -1,0 +1,27 @@
+# Render blueprint – lets Render create the web service automatically.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: ai-studymate
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      # Render generates a strong random value for us.
+      - key: SECRET_KEY
+        generateValue: true
+      # Paste your own key in the Render dashboard (never commit it).
+      - key: FREEBUFF_API_KEY
+        sync: false
+      - key: FREEBUFF_API_BASE
+        value: https://freebuff.com/api/v1/paid
+      - key: FREEBUFF_MODEL
+        value: deepseek/deepseek-v4-flash
+      - key: AI_DEMO_MODE
+        value: "0"
+      # Never run the debug server on the internet.
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: 3.11.9

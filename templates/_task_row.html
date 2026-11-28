@@ -1,0 +1,42 @@
+{# One row of the study planner table. Expects a `task` variable. #}
+<tr class="{{ 'task-done' if task.status == 'completed' }}">
+  <td>
+    <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}">
+      <button type="submit" class="task-check {{ 'done' if task.status == 'completed' }}"
+              title="{{ 'Mark as pending' if task.status == 'completed' else 'Mark as completed' }}">
+        <i class="bi bi-check-lg"></i>
+      </button>
+    </form>
+  </td>
+  <td>
+    <div class="task-title">{{ task.topic }}</div>
+    <div class="task-sub">{{ task.subject }}</div>
+  </td>
+  <td>
+    <div style="font-size: 12px;">{{ task.task_date }}</div>
+    <div class="task-sub"><i class="bi bi-clock"></i> {{ task.duration }} min</div>
+  </td>
+  <td>
+    <span class="pill {{ 'rose' if task.priority == 'High' else ('amber' if task.priority == 'Medium' else 'sky') }}">
+      {{ task.priority }}
+    </span>
+  </td>
+  <td class="text-end" style="white-space: nowrap;">
+    <button type="button" class="btn btn-soft btn-sm js-edit-task"
+            data-id="{{ task.id }}"
+            data-subject="{{ task.subject }}"
+            data-topic="{{ task.topic }}"
+            data-date="{{ task.task_date }}"
+            data-duration="{{ task.duration }}"
+            data-priority="{{ task.priority }}"
+            title="Edit task">
+      <i class="bi bi-pencil"></i>
+    </button>
+    <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}"
+          class="d-inline js-confirm" data-confirm="Delete this study task?">
+      <button type="submit" class="btn btn-danger-soft btn-sm" title="Delete task">
+        <i class="bi bi-trash"></i>
+      </button>
+    </form>
+  </td>
+</tr>

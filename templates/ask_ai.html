@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Ask AI{% endblock %}
+{% block page_title %}Ask AI — Doubt Solver{% endblock %}
+{% block page_subtitle %}Ask any academic doubt and get a simple, step-by-step answer.{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3><i class="bi bi-chat-dots me-1" style="color: var(--brand-600);"></i> Study chat</h3>
+          <p>Explains in simple language, with steps where they help.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          {% if not ai_ready %}
+            <span class="pill amber"><i class="bi bi-wifi-off"></i> Demo mode</span>
+          {% endif %}
+          <button class="btn btn-outline-secondary btn-sm" id="chatClear">
+            <i class="bi bi-trash me-1"></i> Clear chat
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-window" id="chatWindow" data-user="{{ user.id }}">
+        <!-- Messages are rendered by static/js/script.js -->
+      </div>
+
+      <div class="chat-input">
+        <textarea class="form-control" id="chatInput" rows="1"
+                  placeholder="e.g. Explain normalization with a simple example…"
+                  maxlength="2000"></textarea>
+        <button class="btn btn-primary" id="chatSend" style="height: 46px;">
+          <i class="bi bi-send me-1"></i> Send
+        </button>
+      </div>
+      <div class="form-text mt-2">
+        <i class="bi bi-shield-check me-1"></i>
+        AI StudyMate answers study questions only. Verify important facts with your textbook.
+      </div>
+
+      <div class="mt-3">
+        <div class="section-title"><i class="bi bi-lightbulb"></i> Try one of these</div>
+        <div class="d-flex flex-wrap gap-2" id="suggestedQuestions">
+          <button class="suggest-chip">Explain DBMS normalization in simple words</button>
+          <button class="suggest-chip">What is the difference between RAM and ROM?</button>
+          <button class="suggest-chip">Solve: find the time complexity of binary search</button>
+          <button class="suggest-chip">Explain deadlock with a real-life example</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="panel mb-3">
+      <h3 class="section-title"><i class="bi bi-mortarboard"></i> How to ask well</h3>
+      <ul class="list-clean">
+        <li><i class="bi bi-check2"></i><span>Mention the subject and the exact topic.</span></li>
+        <li><i class="bi bi-check2"></i><span>Say what you already understand.</span></li>
+        <li><i class="bi bi-check2"></i><span>Ask for an example if the concept feels abstract.</span></li>
+        <li><i class="bi bi-check2"></i><span>Keep one doubt per message for a clearer answer.</span></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h3 class="section-title"><i class="bi bi-journal-check"></i> After you understand</h3>
+      <p class="text-muted mb-2" style="font-size: 12.5px; line-height: 1.6;">
+        Write it down immediately — explaining a concept in your own words is the fastest way to remember it.
+      </p>
+      <a href="{{ url_for('notes_page') }}" class="btn btn-soft btn-sm w-100">
+        <i class="bi bi-journal-plus me-1"></i> Generate notes on this topic
+      </a>
+      <a href="{{ url_for('quiz_page') }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+        <i class="bi bi-patch-question me-1"></i> Test yourself with a quiz
+      </a>
+    </section>
+  </div>
+</div>
+{% endblock %}

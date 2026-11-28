@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <section class="auth-side">
+    <div class="d-flex align-items-center gap-2">
+      <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+      <span class="fw-bold" style="font-size: 17px;">AI StudyMate</span>
+    </div>
+    <h2>Build better<br>study habits.</h2>
+    <p>Create your student account and get an AI assistant for every subject you study.</p>
+    <ul class="auth-features">
+      <li><i class="bi bi-shield-check"></i><span>Your data stays private on this computer</span></li>
+      <li><i class="bi bi-journal-text"></i><span>Save notes and revisit them before exams</span></li>
+      <li><i class="bi bi-bar-chart"></i><span>Track quiz scores and study progress</span></li>
+    </ul>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-brand-mobile">
+      <span class="brand-logo" style="width:36px;height:36px;font-size:17px;"><i class="bi bi-mortarboard-fill"></i></span>
+      <span class="fw-bold">AI StudyMate</span>
+    </div>
+
+    <h1>Create your account</h1>
+    <p class="sub">It takes less than a minute.</p>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="name">Full name</label>
+        <div class="input-icon">
+          <i class="bi bi-person"></i>
+          <input type="text" class="form-control" id="name" name="name"
+                 placeholder="e.g. Aditi Sharma" value="{{ form.name or '' }}"
+                 maxlength="60" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="email">Email address</label>
+        <div class="input-icon">
+          <i class="bi bi-envelope"></i>
+          <input type="email" class="form-control" id="email" name="email"
+                 placeholder="you@college.edu" value="{{ form.email or '' }}"
+                 maxlength="120" required>
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-icon">
+            <i class="bi bi-lock"></i>
+            <input type="password" class="form-control pe-5" id="password" name="password"
+                   placeholder="Min. 6 characters" minlength="6" required>
+            <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="confirm_password">Confirm password</label>
+          <div class="input-icon">
+            <i class="bi bi-lock-fill"></i>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                   placeholder="Re-enter password" minlength="6" required>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-person-plus me-1"></i> Register
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already registered? <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+  </section>
+</div>
+{% endblock %}
